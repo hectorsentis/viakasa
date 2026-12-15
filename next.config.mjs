@@ -10,6 +10,18 @@ const nextConfig = {
     ]
   },
   typedRoutes: false,
+  // Los dominios *.vercel.app (despliegues y previews) sirven el mismo contenido
+  // que www.viakasa.es: se excluyen del índice para no competir con el dominio
+  // principal. Las redirecciones viakasa.es → www y http → https ya las hace Vercel.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: '(?<deployment>.+)\\.vercel\\.app' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+      }
+    ]
+  },
   // sharp es un binario nativo: hay que dejarlo fuera del bundle para que se
   // resuelva desde node_modules en tiempo de ejecución.
   serverExternalPackages: ['sharp'],

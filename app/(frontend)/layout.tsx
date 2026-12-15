@@ -4,7 +4,8 @@ import './globals.css'
 import { Footer } from '@/src/ui/Footer'
 import { Header } from '@/src/ui/Header'
 import { getSiteSettings } from '@/src/lib/content'
-import { alternatesFor, defaultSeo, jsonLdScript, organizationJsonLd, siteUrl, websiteJsonLd } from '@/src/lib/seo'
+import { alternatesFor, defaultSeo, defaultShareImage, jsonLdScript, organizationJsonLd, siteUrl, siteVerification, websiteJsonLd } from '@/src/lib/seo'
+import { Analytics } from '@/src/ui/Analytics'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   publisher: 'Viakasa',
   category: 'Real estate',
   alternates: alternatesFor('/', 'es'),
+  verification: siteVerification(),
   robots: {
     index: true,
     follow: true,
@@ -41,14 +43,15 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: 'Viakasa',
     locale: 'es_ES',
+    alternateLocale: ['en_GB'],
     type: 'website',
-    images: [{ url: '/brand/viakasa-logo-tagline.png', width: 1200, height: 630, alt: 'Viakasa' }]
+    images: [{ ...defaultShareImage, alt: 'Viakasa' }]
   },
   twitter: {
     card: 'summary_large_image',
     title: defaultSeo.title,
     description: defaultSeo.description,
-    images: ['/brand/viakasa-logo-tagline.png']
+    images: [defaultShareImage.url]
   }
 }
 
@@ -62,6 +65,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
         <Header settings={settings} />
         <main>{children}</main>
         <Footer settings={settings} />
+        <Analytics />
       </body>
     </html>
   )

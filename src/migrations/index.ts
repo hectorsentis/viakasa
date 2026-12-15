@@ -3,6 +3,7 @@ import * as migration_20260827_140000_rls_lockdown from './20260827_140000_rls_l
 import * as migration_20261026_175401_bilingual_media from './20261026_175401_bilingual_media';
 import * as migration_20261027_210113_remove_unused_image_sizes from './20261027_210113_remove_unused_image_sizes';
 import * as migration_20261124_192446_property_management from './20261124_192446_property_management';
+import * as migration_20261215_083833_seo_guides_offices from './20261215_083833_seo_guides_offices';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261124_192446_property_management.up,
     down: migration_20261124_192446_property_management.down,
-    name: '20261124_192446_property_management'
+    name: '20261124_192446_property_management',
+  },
+  {
+    up: migration_20261215_083833_seo_guides_offices.up,
+    down: migration_20261215_083833_seo_guides_offices.down,
+    name: '20261215_083833_seo_guides_offices'
   },
 ];

@@ -1,8 +1,9 @@
-import { getProperties, getServices, getSiteSettings } from '@/src/lib/content'
+import { getGuides, getProperties, getServices, getSiteSettings } from '@/src/lib/content'
+import { allLandings, landingCopy, landingPath } from '@/src/lib/landings'
 import { absoluteUrl, defaultSeo } from '@/src/lib/seo'
 
 export async function GET() {
-  const [settings, services, properties] = await Promise.all([getSiteSettings(), getServices(), getProperties()])
+  const [settings, services, properties, guides] = await Promise.all([getSiteSettings(), getServices(), getProperties(), getGuides('es')])
   const body = [
     '# Viakasa',
     '',
@@ -24,6 +25,13 @@ export async function GET() {
     `- Servicios: ${absoluteUrl('/servicios')}`,
     `- Nosotros: ${absoluteUrl('/nosotros')}`,
     `- Contacto: ${absoluteUrl('/contacto')}`,
+    `- Guías: ${absoluteUrl('/guias')}`,
+    '',
+    '## Zonas',
+    ...allLandings().map(({ city, operation }) => `- ${landingCopy('es', city, operation).title}: ${absoluteUrl(landingPath('es', city, operation))}`),
+    '',
+    '## Guías',
+    ...guides.map((guide) => `- ${guide.title}: ${absoluteUrl(`/guias/${guide.slug}`)}`),
     '',
     '## Propiedades publicadas',
     ...properties.map((property) => `- ${property.title}, ${property.location}: ${absoluteUrl(`/propiedades/${property.slug}`)}`)

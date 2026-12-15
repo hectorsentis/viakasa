@@ -4,6 +4,7 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 
 import type { PublicSettings } from '@/src/lib/content'
 import { copy, route, type Locale } from '@/src/i18n'
+import { CookiePreferencesLink } from '@/src/ui/Analytics'
 
 export function Footer({ settings, locale = 'es' }: { settings: PublicSettings; locale?: Locale }) {
   const t = copy[locale]
@@ -20,6 +21,7 @@ export function Footer({ settings, locale = 'es' }: { settings: PublicSettings; 
             <li><Link href={route(locale, 'about')}>{t.nav.about}</Link></li>
             <li><Link href={route(locale, 'services')}>{t.nav.services}</Link></li>
             <li><Link href={route(locale, 'properties')}>{t.nav.properties}</Link></li>
+            <li><Link href={route(locale, 'guides')}>{t.nav.guides}</Link></li>
           </ul>
         </div>
         <div>
@@ -28,6 +30,7 @@ export function Footer({ settings, locale = 'es' }: { settings: PublicSettings; 
             <li><Link href={route(locale, 'legal')}>{t.footer.legalNotice}</Link></li>
             <li><Link href={route(locale, 'privacy')}>{t.footer.privacy}</Link></li>
             <li><Link href={route(locale, 'cookies')}>{t.footer.cookies}</Link></li>
+            <CookiePreferencesLink label={t.footer.cookiePreferences} />
           </ul>
         </div>
         <div>

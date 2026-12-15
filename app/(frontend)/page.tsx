@@ -27,7 +27,7 @@ export default async function HomePage() {
       <section className="hero">
         <Image
           className="hero-image"
-          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1800&q=82"
+          src="/assets/hero-home.webp"
           alt=""
           width={1800}
           height={1100}
@@ -75,7 +75,7 @@ export default async function HomePage() {
         <div className="container about-grid">
           <Image
             className="about-image"
-            src="/assets/about-interior.png"
+            src="/assets/about-interior.webp"
             alt="Interior contemporáneo y luminoso de una vivienda española"
             width={900}
             height={620}

@@ -1,8 +1,17 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 
-import { getProperty } from '@/src/lib/content'
-import { breadcrumbJsonLd, jsonLdScript, pageMetadata, propertyPath, realEstateListingJsonLd } from '@/src/lib/seo'
+import { getProperty, getRetiredPropertyTarget } from '@/src/lib/content'
+import {
+  breadcrumbJsonLd,
+  isIndexableProperty,
+  jsonLdScript,
+  metaDescription,
+  pageMetadata,
+  propertyPath,
+  propertyShareImage,
+  realEstateListingJsonLd
+} from '@/src/lib/seo'
 import { PropertyDetail } from '@/src/ui/PropertyDetail'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -10,25 +19,35 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const property = await getProperty(slug, 'en')
-  // Missing, draft or unpublished: the page returns 404 and is not indexed.
+  // Missing or not public: 404 (or redirect, see below) and never indexed.
   if (!property) return { robots: { index: false, follow: false } }
-  const metadata = pageMetadata({
+  const translated = isIndexableProperty(property, 'en')
+  return pageMetadata({
     title: property.seo?.title || property.title,
-    description: property.seo?.description || property.description,
+    description: metaDescription(property.seo?.description || property.description),
     path: propertyPath(property.slug, 'en'),
-    image: property.mainImageUrl,
-    locale: 'en'
+    image: propertyShareImage(property),
+    locale: 'en',
+    hasEnglish: translated,
+    // Untranslated listings would duplicate the Spanish page: kept out of the index.
+    noIndex: !translated
   })
-  return property.seo?.noIndex ? { ...metadata, robots: { index: false, follow: true } } : metadata
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
   const { slug } = await params
   const property = await getProperty(slug, 'en')
-  if (!property) notFound()
+  if (!property) {
+    // Unpublished or archived: 301 to its area page to keep links and rankings.
+    const target = await getRetiredPropertyTarget(slug, 'en')
+    if (target) permanentRedirect(target)
+    notFound()
+  }
   return (
     <section className="detail-hero">
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(realEstateListingJsonLd(property, 'en'))} />
+      {property.hasEnglish ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(realEstateListingJsonLd(property, 'en'))} />
+      ) : null}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(

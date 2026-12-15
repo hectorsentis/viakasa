@@ -26,7 +26,7 @@ export default function AboutPage() {
       <div className="container about-grid">
         <Image
           className="about-image"
-          src="/assets/about-interior.png"
+          src="/assets/about-interior.webp"
           alt="Interior contemporáneo y luminoso de una vivienda española"
           width={900}
           height={600}

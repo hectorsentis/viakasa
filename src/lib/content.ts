@@ -1,10 +1,27 @@
 import { fallbackServices, fallbackSettings } from '@/src/data/fallback'
 import { mediaUrl } from '@/src/lib/format'
 import { getPayloadClient } from '@/src/lib/payload'
-import { localized, type Locale } from '@/src/i18n'
+import { cityToSlug, localized, type Locale } from '@/src/i18n'
 
 export type PropertyImage = { url: string; alt: string }
-export type PublicSettings = typeof fallbackSettings
+
+export type OfficeLocation = {
+  name: string
+  telephone?: string | null
+  streetAddress?: string | null
+  postalCode?: string | null
+  locality: string
+  region?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  openingHours?: string | null
+  googleBusinessUrl?: string | null
+}
+
+export type PublicSettings = typeof fallbackSettings & {
+  socialLinks?: Array<{ label: string; url: string }> | null
+  officeLocations?: OfficeLocation[] | null
+}
 
 export type PublicProperty = {
   id: string | number
@@ -45,8 +62,13 @@ export type PublicProperty = {
   updatedAt?: string
   mainImageUrl: string
   mainImageAlt?: string
+  /** Medidas reales de la foto principal, si se conocen (para Open Graph). */
+  mainImageWidth?: number
+  mainImageHeight?: number
   galleryImages: PropertyImage[]
   galleryUrls: string[]
+  /** La ficha tiene título y descripción propios en inglés. */
+  hasEnglish: boolean
 }
 
 /** Imagen neutra de marca para fichas sin fotografía (nunca una foto de stock). */
@@ -82,14 +104,124 @@ export function toPublicProperty(raw: any, locale: Locale): PublicProperty {
         .filter((image: PropertyImage) => image.url)
     : []
   const mainImageUrl = mediaUrl(doc.mainImage) || galleryImages[0]?.url || doc.externalImageUrl || PROPERTY_PLACEHOLDER_IMAGE
+  const mainMedia = doc.mainImage && typeof doc.mainImage === 'object' && mediaUrl(doc.mainImage) === mainImageUrl ? doc.mainImage : null
   return {
     ...doc,
     id: doc.id,
     features: Array.isArray(doc.features) ? doc.features.filter((feature: any) => feature?.label) : [],
     mainImageUrl,
     mainImageAlt: mediaAlt(doc.mainImage, locale, doc.title),
+    mainImageWidth: typeof mainMedia?.width === 'number' ? mainMedia.width : undefined,
+    mainImageHeight: typeof mainMedia?.height === 'number' ? mainMedia.height : undefined,
     galleryImages,
-    galleryUrls: galleryImages.map((image) => image.url)
+    galleryUrls: galleryImages.map((image) => image.url),
+    hasEnglish: Boolean(raw?.titleEn?.trim() && raw?.descriptionEn?.trim())
+  }
+}
+
+/**
+ * Destino de una ficha que existió pero ya no es pública (despublicada o
+ * archivada): la página de su ciudad o, si no tiene, el listado general.
+ * Los borradores nunca publicados devuelven null (404).
+ */
+export async function getRetiredPropertyTarget(slug: string, locale: Locale = 'es'): Promise<string | null> {
+  try {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'properties',
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+      select: { city: true },
+      where: { and: [{ slug: { equals: slug } }, { status: { in: ['unpublished', 'archived'] } }] }
+    })
+    const doc = result.docs[0] as { city?: string | null } | undefined
+    if (!doc) return null
+    const listing = locale === 'en' ? '/en/properties' : '/propiedades'
+    const citySlug = cityToSlug(doc.city)
+    if (!citySlug) return listing
+    // Sólo a la página de zona si tiene fichas vigentes; si no, al listado general.
+    const live = await payload.count({
+      collection: 'properties',
+      overrideAccess: false,
+      where: {
+        and: [publishedOnly, { city: { equals: doc.city } }, { commercialStatus: { not_in: ['sold', 'rented'] } }]
+      }
+    })
+    if (!live.totalDocs) return listing
+    return locale === 'en' ? `/en/homes/${citySlug}` : `/inmuebles/${citySlug}`
+  } catch {
+    return null
+  }
+}
+
+// ── Guías (blog) ─────────────────────────────────────────────────────────
+
+export type PublicGuide = {
+  id: string | number
+  slug: string
+  title: string
+  excerpt: string
+  content: any
+  coverImageUrl?: string
+  coverImageAlt?: string
+  publishedAt?: string | null
+  updatedAt?: string
+  seo?: { title?: string | null; description?: string | null; noIndex?: boolean | null } | null
+  hasEnglish: boolean
+}
+
+function toPublicGuide(raw: any, locale: Locale): PublicGuide {
+  const doc = localized(raw, locale) as any
+  if (locale === 'en' && doc.seo) doc.seo = localized(doc.seo, locale)
+  return {
+    id: doc.id,
+    slug: doc.slug,
+    title: doc.title,
+    excerpt: doc.excerpt,
+    content: doc.content,
+    coverImageUrl: mediaUrl(doc.coverImage) || undefined,
+    coverImageAlt: mediaAlt(doc.coverImage, locale, doc.title),
+    publishedAt: doc.publishedAt,
+    updatedAt: doc.updatedAt,
+    seo: doc.seo,
+    hasEnglish: Boolean(raw?.titleEn?.trim() && raw?.contentEn)
+  }
+}
+
+export async function getGuides(locale: Locale = 'es'): Promise<PublicGuide[]> {
+  try {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'guides',
+      depth: 1,
+      limit: 200,
+      overrideAccess: false,
+      sort: '-publishedAt',
+      where: { status: { equals: 'published' } }
+    })
+    const guides = result.docs.map((raw) => toPublicGuide(raw, locale))
+    return locale === 'en' ? guides.filter((guide) => guide.hasEnglish) : guides
+  } catch (error) {
+    console.error('No se pudieron cargar las guías', error)
+    return []
+  }
+}
+
+export async function getGuide(slug: string, locale: Locale = 'es'): Promise<PublicGuide | null> {
+  try {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'guides',
+      depth: 1,
+      limit: 1,
+      overrideAccess: false,
+      where: { and: [{ status: { equals: 'published' } }, { slug: { equals: slug } }] }
+    })
+    return result.docs[0] ? toPublicGuide(result.docs[0], locale) : null
+  } catch (error) {
+    console.error(`No se pudo cargar la guía ${slug}`, error)
+    return null
   }
 }
 

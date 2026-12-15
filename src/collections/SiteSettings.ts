@@ -52,9 +52,58 @@ export const SiteSettings: CollectionConfig = {
       name: 'socialLinks',
       type: 'array',
       label: 'Redes sociales',
+      admin: {
+        description: 'Perfiles oficiales (Instagram, LinkedIn, Idealista…). Se declaran a Google como perfiles de la empresa.'
+      },
       fields: [
         { name: 'label', type: 'text', label: 'Nombre', required: true },
         { name: 'url', type: 'text', label: 'URL', required: true }
+      ]
+    },
+    {
+      name: 'officeLocations',
+      type: 'array',
+      label: 'Oficinas (SEO local)',
+      admin: {
+        description:
+          'Datos reales de cada oficina, iguales a los del Perfil de Empresa en Google. Se publican como datos estructurados; deja vacío lo que no sepas.'
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'name', type: 'text', label: 'Nombre', required: true, admin: { width: '50%', placeholder: 'Viakasa Madrid' } },
+            { name: 'telephone', type: 'text', label: 'Teléfono', admin: { width: '50%' } }
+          ]
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'streetAddress', type: 'text', label: 'Dirección', admin: { width: '50%' } },
+            { name: 'postalCode', type: 'text', label: 'Código postal', admin: { width: '25%' } },
+            { name: 'locality', type: 'text', label: 'Localidad', required: true, admin: { width: '25%' } }
+          ]
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'region', type: 'text', label: 'Provincia', admin: { width: '34%' } },
+            { name: 'latitude', type: 'number', label: 'Latitud', min: -90, max: 90, admin: { width: '33%', step: 0.000001 } },
+            { name: 'longitude', type: 'number', label: 'Longitud', min: -180, max: 180, admin: { width: '33%', step: 0.000001 } }
+          ]
+        },
+        {
+          name: 'openingHours',
+          type: 'text',
+          label: 'Horario',
+          admin: { description: 'Formato Schema.org separado por «;». Ej.: Mo-Fr 09:30-14:00; Mo-Th 16:30-19:30' }
+        },
+        {
+          name: 'googleBusinessUrl',
+          type: 'text',
+          label: 'Enlace al Perfil de Empresa en Google',
+          admin: { description: 'URL de Google Maps de la ficha (la que usan los clientes para dejar reseñas).' }
+        }
       ]
     }
   ]

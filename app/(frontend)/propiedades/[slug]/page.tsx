@@ -1,8 +1,17 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 
-import { getProperty } from '@/src/lib/content'
-import { breadcrumbJsonLd, jsonLdScript, pageMetadata, propertyPath, realEstateListingJsonLd } from '@/src/lib/seo'
+import { getProperty, getRetiredPropertyTarget } from '@/src/lib/content'
+import {
+  breadcrumbJsonLd,
+  isIndexableProperty,
+  jsonLdScript,
+  metaDescription,
+  pageMetadata,
+  propertyPath,
+  propertyShareImage,
+  realEstateListingJsonLd
+} from '@/src/lib/seo'
 import { PropertyDetail } from '@/src/ui/PropertyDetail'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -10,21 +19,27 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const property = await getProperty(slug)
-  // Inexistente, borrador o despublicada: la página responde 404 y no se indexa.
+  // Inexistente o no pública: 404 (o redirección, ver abajo) y sin indexar.
   if (!property) return { robots: { index: false, follow: false } }
-  const metadata = pageMetadata({
+  return pageMetadata({
     title: property.seo?.title || property.title,
-    description: property.seo?.description || property.description,
+    description: metaDescription(property.seo?.description || property.description),
     path: propertyPath(property.slug, 'es'),
-    image: property.mainImageUrl
+    image: propertyShareImage(property),
+    hasEnglish: isIndexableProperty(property, 'en'),
+    noIndex: !isIndexableProperty(property, 'es')
   })
-  return property.seo?.noIndex ? { ...metadata, robots: { index: false, follow: true } } : metadata
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
   const { slug } = await params
   const property = await getProperty(slug)
-  if (!property) notFound()
+  if (!property) {
+    // Despublicada o archivada: 301 a la página de su zona para conservar enlaces y posicionamiento.
+    const target = await getRetiredPropertyTarget(slug, 'es')
+    if (target) permanentRedirect(target)
+    notFound()
+  }
 
   return (
     <section className="detail-hero">
@@ -35,7 +50,7 @@ export default async function PropertyDetailPage({ params }: Props) {
           breadcrumbJsonLd([
             { name: 'Inicio', path: '/' },
             { name: 'Propiedades', path: '/propiedades' },
-            { name: property.title, path: `/propiedades/${property.slug}` }
+            { name: property.title, path: propertyPath(property.slug, 'es') }
           ])
         )}
       />

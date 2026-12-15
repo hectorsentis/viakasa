@@ -8,6 +8,7 @@ import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { Guides } from './src/collections/Guides'
 import { Leads } from './src/collections/Leads'
 import { Media } from './src/collections/Media'
 import { Pages } from './src/collections/Pages'
@@ -104,7 +105,7 @@ export default buildConfig({
       }
     }
   },
-  collections: [Users, Media, Properties, Services, Pages, SiteSettings, Leads],
+  collections: [Users, Media, Properties, Services, Pages, Guides, SiteSettings, Leads],
   plugins: [
     vercelBlobStorage({
       collections: { media: { prefix: 'propiedades' } },

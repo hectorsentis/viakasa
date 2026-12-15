@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
-import { PROPERTY_PLACEHOLDER_IMAGE, type PublicProperty, type PublicSettings } from '@/src/lib/content'
+import { PROPERTY_PLACEHOLDER_IMAGE, type OfficeLocation, type PublicGuide, type PublicProperty, type PublicSettings } from '@/src/lib/content'
 import { isNoLongerAvailable } from '@/src/lib/format'
-import { translatePath, type Locale } from '@/src/i18n'
+import { route, translatePath, type Locale } from '@/src/i18n'
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.viakasa.es').replace(/\/$/, '')
 
@@ -28,79 +28,159 @@ export function absoluteUrl(path = '/') {
   return `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`
 }
 
+/** Imagen para compartir en redes (1200×630). */
+export const defaultShareImage = { url: '/brand/viakasa-og.jpg', width: 1200, height: 630 }
+
+/** Logotipo con fondo transparente (para datos estructurados). */
+const logoUrl = '/brand/viakasa-logo.png'
+
 /**
  * canonical + hreflang de una ruta (en cualquiera de los dos idiomas).
- * La versión española es la x-default.
+ * La versión española es la x-default. Con `hasEnglish: false` (contenido aún
+ * sin traducir) no se declara la alternativa inglesa.
  */
-export function alternatesFor(path: string, locale: Locale = 'es'): NonNullable<Metadata['alternates']> {
+export function alternatesFor(
+  path: string,
+  locale: Locale = 'es',
+  { hasEnglish = true }: { hasEnglish?: boolean } = {}
+): NonNullable<Metadata['alternates']> {
   const es = absoluteUrl(translatePath(path, 'es'))
   const en = absoluteUrl(translatePath(path, 'en'))
   return {
     canonical: locale === 'en' ? en : es,
-    languages: { 'es-ES': es, 'en-GB': en, 'x-default': es }
+    languages: hasEnglish ? { 'es-ES': es, 'en-GB': en, 'x-default': es } : { 'es-ES': es, 'x-default': es }
   }
 }
+
+type ShareImage = { url: string; width?: number; height?: number }
 
 export function pageMetadata({
   title,
   description,
   path = '/',
-  image = '/brand/viakasa-logo-tagline.png',
+  image = defaultShareImage,
   type = 'website',
-  locale = 'es'
+  locale = 'es',
+  hasEnglish = true,
+  noIndex = false
 }: {
   title: string
   description: string
   path?: string
-  image?: string
+  /** URL o imagen con sus medidas reales; sin medidas no se declaran. */
+  image?: string | ShareImage
   type?: 'website' | 'article'
   locale?: Locale
+  hasEnglish?: boolean
+  noIndex?: boolean
 }): Metadata {
-  const alternates = alternatesFor(path, locale)
+  const alternates = alternatesFor(path, locale, { hasEnglish })
   const url = alternates.canonical as string
+  const share = typeof image === 'string' ? { url: image } : image
   return {
     title,
     description,
     ...(locale === 'es' ? { keywords: defaultSeo.keywords } : {}),
     alternates,
+    ...(noIndex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description,
       url,
       siteName: 'Viakasa',
       locale: locale === 'en' ? 'en_GB' : 'es_ES',
-      alternateLocale: locale === 'en' ? ['es_ES'] : ['en_GB'],
+      alternateLocale: locale === 'en' ? ['es_ES'] : hasEnglish ? ['en_GB'] : [],
       type,
-      images: [{ url: image, width: 1200, height: 630, alt: title }]
+      images: [{ ...share, alt: title }]
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [image]
+      images: [share.url]
     }
   }
 }
 
-export function organizationJsonLd(settings: PublicSettings) {
+/** Verificación de Search Console y Bing Webmaster (sólo si hay variables de entorno). */
+export function siteVerification(): Metadata['verification'] {
+  const google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  const bing = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+  if (!google && !bing) return undefined
   return {
+    ...(google ? { google } : {}),
+    ...(bing ? { other: { 'msvalidate.01': bing } } : {})
+  }
+}
+
+function postalAddress(office: OfficeLocation) {
+  return compact({
+    '@type': 'PostalAddress',
+    streetAddress: office.streetAddress,
+    postalCode: office.postalCode,
+    addressLocality: office.locality,
+    addressRegion: office.region,
+    addressCountry: 'ES'
+  })
+}
+
+/**
+ * Empresa. Con oficinas dadas de alta en Ajustes del sitio se publica cada una
+ * como establecimiento (`department`) con su dirección, horario y coordenadas;
+ * si no, sólo las ciudades. Nunca se añaden reseñas ni valoraciones.
+ */
+export function organizationJsonLd(settings: PublicSettings) {
+  const offices = (settings.officeLocations || []).filter((office) => office?.name && office?.locality)
+  const sameAs = [
+    ...(settings.socialLinks || []).map((link) => link?.url),
+    ...offices.map((office) => office.googleBusinessUrl)
+  ].filter((url): url is string => typeof url === 'string' && /^https?:\/\//.test(url))
+
+  return compact({
     '@context': 'https://schema.org',
     '@type': ['RealEstateAgent', 'LocalBusiness'],
     '@id': absoluteUrl('/#organization'),
     name: settings.siteName,
     alternateName: 'Viakasa Asesoría Inmobiliaria',
     url: siteUrl,
-    logo: absoluteUrl('/brand/viakasa-logo-tagline.png'),
-    image: absoluteUrl('/brand/viakasa-logo-tagline.png'),
+    logo: absoluteUrl(logoUrl),
+    image: absoluteUrl(defaultShareImage.url),
     slogan: settings.tagline,
     description: defaultSeo.description,
     telephone: settings.phone,
     email: settings.email,
-    areaServed: ['Madrid', 'Tenerife'],
-    address: [
-      { '@type': 'PostalAddress', addressLocality: 'Madrid', addressCountry: 'ES' },
-      { '@type': 'PostalAddress', addressLocality: 'Santa Cruz de Tenerife', addressCountry: 'ES' }
+    areaServed: [
+      { '@type': 'City', name: 'Madrid' },
+      { '@type': 'AdministrativeArea', name: 'Tenerife' }
     ],
+    address: offices.length
+      ? offices.map(postalAddress)
+      : [
+          { '@type': 'PostalAddress', addressLocality: 'Madrid', addressCountry: 'ES' },
+          { '@type': 'PostalAddress', addressLocality: 'Santa Cruz de Tenerife', addressCountry: 'ES' }
+        ],
+    department: offices.map((office, index) =>
+      compact({
+        '@type': 'RealEstateAgent',
+        '@id': absoluteUrl(`/#office-${index + 1}`),
+        name: office.name,
+        url: siteUrl,
+        image: absoluteUrl(defaultShareImage.url),
+        telephone: office.telephone || settings.phone,
+        email: settings.email,
+        address: postalAddress(office),
+        geo:
+          office.latitude != null && office.longitude != null
+            ? { '@type': 'GeoCoordinates', latitude: office.latitude, longitude: office.longitude }
+            : undefined,
+        openingHours: office.openingHours
+          ? office.openingHours.split(';').map((value) => value.trim()).filter(Boolean)
+          : undefined,
+        hasMap: office.googleBusinessUrl || undefined,
+        parentOrganization: { '@id': absoluteUrl('/#organization') }
+      })
+    ),
+    sameAs: Array.from(new Set(sameAs)),
     knowsAbout: [
       'compraventa inmobiliaria',
       'valoración de viviendas',
@@ -112,11 +192,11 @@ export function organizationJsonLd(settings: PublicSettings) {
       '@type': 'ContactPoint',
       telephone: settings.phone,
       email: settings.email,
-      contactType: 'Atención comercial',
+      contactType: 'customer service',
       areaServed: 'ES',
       availableLanguage: ['es', 'en']
     }
-  }
+  })
 }
 
 // Sin SearchAction: el listado de propiedades no admite búsqueda por `?q=` y
@@ -131,6 +211,74 @@ export function websiteJsonLd() {
     inLanguage: ['es-ES', 'en-GB'],
     publisher: { '@id': absoluteUrl('/#organization') }
   }
+}
+
+/** Listado de fichas (páginas de listado y de zona). */
+export function itemListJsonLd(properties: PublicProperty[], { name, path, locale = 'es' }: { name: string; path: string; locale?: Locale }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${absoluteUrl(path)}#list`,
+    name,
+    url: absoluteUrl(path),
+    numberOfItems: properties.length,
+    itemListElement: properties.map((property, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: absoluteUrl(propertyPath(property.slug, locale)),
+      name: property.title
+    }))
+  }
+}
+
+/** Artículo del blog de guías. */
+export function articleJsonLd(guide: PublicGuide, locale: Locale = 'es') {
+  const url = absoluteUrl(`${route(locale, 'guides')}/${guide.slug}`)
+  const cover = toAbsolute(guide.coverImageUrl)
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    mainEntityOfPage: url,
+    url,
+    headline: guide.title,
+    description: guide.seo?.description || guide.excerpt,
+    inLanguage: locale === 'en' ? 'en-GB' : 'es-ES',
+    image: [cover || absoluteUrl(defaultShareImage.url)],
+    datePublished: guide.publishedAt || undefined,
+    dateModified: guide.updatedAt || guide.publishedAt || undefined,
+    author: { '@id': absoluteUrl('/#organization') },
+    publisher: { '@id': absoluteUrl('/#organization') }
+  })
+}
+
+/**
+ * ¿Debe indexarse esta ficha en este idioma?
+ * - No, si está marcada como noindex.
+ * - No, si ya está vendida o alquilada: la página sigue visible (con «Vendido»)
+ *   para quien llegue por un enlace, pero sale de Google y del sitemap.
+ * - En inglés, sólo si tiene título y descripción traducidos (sin traducción
+ *   sería un duplicado de la ficha española).
+ */
+export function isIndexableProperty(property: PublicProperty, locale: Locale = 'es') {
+  if (property.seo?.noIndex) return false
+  if (isNoLongerAvailable(property.commercialStatus)) return false
+  if (locale === 'en' && !property.hasEnglish) return false
+  return true
+}
+
+/** Imagen para compartir una ficha: su foto principal con medidas reales, o la de marca. */
+export function propertyShareImage(property: PublicProperty): ShareImage {
+  if (!property.mainImageUrl || property.mainImageUrl === PROPERTY_PLACEHOLDER_IMAGE) return defaultShareImage
+  return { url: property.mainImageUrl, width: property.mainImageWidth, height: property.mainImageHeight }
+}
+
+/** Recorta un texto a ~160 caracteres por palabra completa para la meta description. */
+export function metaDescription(text?: string | null, max = 160) {
+  const clean = (text || '').replace(/\s+/g, ' ').trim()
+  if (clean.length <= max) return clean
+  const cut = clean.slice(0, max - 1)
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 80 ? cut.lastIndexOf(' ') : cut.length).replace(/[,.;:]$/, '')}…`
 }
 
 /** Ruta pública de una ficha en el idioma indicado. */
