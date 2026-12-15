@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
+
+import { alternatesFor } from '@/src/lib/seo'
 import Image from 'next/image'
 import { Check } from 'lucide-react'
 
-export const metadata: Metadata = { title: 'About us', description: 'Meet Viakasa, trusted property advisers serving Madrid and Tenerife.', alternates: { canonical: '/en/about', languages: { 'es-ES': '/nosotros', 'en-GB': '/en/about' } } }
+export const metadata: Metadata = { title: 'About us', description: 'Meet Viakasa, trusted property advisers serving Madrid and Tenerife.', alternates: alternatesFor('/en/about', 'en') }
 
 export default function AboutPage() {
   return <section className="section"><div className="container about-grid">

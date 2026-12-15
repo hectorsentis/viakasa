@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { getProperties } from '@/src/lib/content'
-import { absoluteUrl } from '@/src/lib/seo'
+import { absoluteUrl, alternatesFor, propertyPath } from '@/src/lib/seo'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
@@ -24,21 +24,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/en/cookies'), lastModified: now, changeFrequency: 'yearly', priority: 0.2 }
   ]
 
-  // Sólo propiedades publicadas (getProperties ya filtra); se excluyen las marcadas como noindex.
+  // Sólo propiedades publicadas (getProperties ya filtra borradores, despublicadas
+  // y archivadas); se excluyen además las marcadas como noindex.
   const properties = (await getProperties()).filter((property) => !property.seo?.noIndex)
-  const propertyRoutes: MetadataRoute.Sitemap = properties.map((property) => ({
-    url: absoluteUrl(`/propiedades/${property.slug}`),
-    lastModified: property.updatedAt ? new Date(property.updatedAt) : now,
-    changeFrequency: 'weekly',
-    priority: property.featured ? 0.85 : 0.75
-  }))
+  const propertyRoutes: MetadataRoute.Sitemap = properties.flatMap((property) =>
+    (['es', 'en'] as const).map((locale) => ({
+      url: absoluteUrl(propertyPath(property.slug, locale)),
+      lastModified: property.updatedAt ? new Date(property.updatedAt) : now,
+      changeFrequency: 'weekly' as const,
+      priority: property.featured ? 0.85 : 0.75
+    }))
+  )
 
-  const englishPropertyRoutes: MetadataRoute.Sitemap = properties.map((property) => ({
-    url: absoluteUrl(`/en/properties/${property.slug}`),
-    lastModified: property.updatedAt ? new Date(property.updatedAt) : now,
-    changeFrequency: 'weekly',
-    priority: property.featured ? 0.85 : 0.75
-  }))
-
-  return [...staticRoutes, ...propertyRoutes, ...englishPropertyRoutes]
+  // hreflang en el sitemap: cada URL declara su versión española, inglesa y x-default.
+  return [...staticRoutes, ...propertyRoutes].map((entry) => {
+    const languages = alternatesFor(new URL(entry.url).pathname).languages as Record<string, string>
+    return { ...entry, alternates: { languages } }
+  })
 }

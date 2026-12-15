@@ -4,7 +4,7 @@ import './globals.css'
 import { Footer } from '@/src/ui/Footer'
 import { Header } from '@/src/ui/Header'
 import { getSiteSettings } from '@/src/lib/content'
-import { defaultSeo, jsonLdScript, organizationJsonLd, siteUrl, websiteJsonLd } from '@/src/lib/seo'
+import { alternatesFor, defaultSeo, jsonLdScript, organizationJsonLd, siteUrl, websiteJsonLd } from '@/src/lib/seo'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -19,10 +19,7 @@ export const metadata: Metadata = {
   creator: 'Viakasa',
   publisher: 'Viakasa',
   category: 'Real estate',
-  alternates: {
-    canonical: siteUrl,
-    languages: { 'es-ES': siteUrl, 'en-GB': `${siteUrl}/en` }
-  },
+  alternates: alternatesFor('/', 'es'),
   robots: {
     index: true,
     follow: true,

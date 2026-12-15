@@ -41,6 +41,7 @@ export type PublicProperty = {
   featured?: boolean | null
   status?: string | null
   seo?: { title?: string | null; description?: string | null; noIndex?: boolean | null } | null
+  publishedAt?: string | null
   updatedAt?: string
   mainImageUrl: string
   mainImageAlt?: string
