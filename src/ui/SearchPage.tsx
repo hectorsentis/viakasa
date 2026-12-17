@@ -19,7 +19,7 @@ export async function SearchPage({ locale }: { locale: Locale }) {
           ])
         )}
       />
-      <BuyerSection locale={locale} headingLevel="h1" />
+      <BuyerSection locale={locale} />
       {properties.length ? (
         <section className="section">
           <div className="container">

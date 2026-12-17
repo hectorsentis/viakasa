@@ -1,4 +1,4 @@
-import { route, type Locale } from '@/src/i18n'
+import { intentHref, route, type Locale } from '@/src/i18n'
 
 export type FaqItem = {
   question: string
@@ -58,7 +58,7 @@ export const faq: Record<Locale, FaqContent> = {
         question: 'Quiero vender mi casa. ¿Por dónde empiezo?',
         answer:
           'Por una valoración gratuita y sin compromiso. Con ella te proponemos un precio realista, revisamos la documentación necesaria y te explicamos los siguientes pasos.',
-        link: { label: 'Pedir valoración', href: route('es', 'contact') }
+        link: { label: 'Pedir valoración', href: intentHref('es', 'sell') }
       },
       {
         question: '¿También gestionáis alquileres?',
@@ -113,7 +113,7 @@ export const faq: Record<Locale, FaqContent> = {
         question: 'I want to sell my home. Where do I start?',
         answer:
           'With a free, no-obligation valuation. We use it to suggest a realistic price, review the documents you need and explain the next steps.',
-        link: { label: 'Request a valuation', href: route('en', 'contact') }
+        link: { label: 'Request a valuation', href: intentHref('en', 'sell') }
       },
       {
         question: 'Do you also manage rentals?',

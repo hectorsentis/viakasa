@@ -844,29 +844,29 @@ select {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.buyer-form .field input,
-.buyer-form .field select,
-.buyer-form .field textarea {
+.lead-form .field input,
+.lead-form .field select,
+.lead-form .field textarea {
   background: var(--white);
   border-color: #8a93a3;
   min-height: 48px;
   width: 100%;
 }
 
-.buyer-form .field textarea {
+.lead-form .field textarea {
   min-height: 88px;
 }
 
-.buyer-form .field ::placeholder {
+.lead-form .field ::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-.buyer-form .field label {
+.lead-form .field label {
   line-height: 18px;
 }
 
-.buyer-form .field small {
+.lead-form .field small {
   line-height: 1;
   font-family: var(--font-sans);
   font-size: 12px;
@@ -875,12 +875,12 @@ select {
   text-transform: none;
 }
 
-.buyer-form .button {
+.lead-form .button {
   margin-top: 4px;
   width: 100%;
 }
 
-.buyer-form .button:disabled {
+.lead-form .button:disabled {
   cursor: progress;
   opacity: 0.7;
 }
@@ -960,15 +960,15 @@ select {
   display: none;
 }
 
-.buyer-done {
+.lead-done {
   align-self: center;
 }
 
-.buyer-done h3 {
+.lead-done h3 {
   margin-top: 16px;
 }
 
-.buyer-done p {
+.lead-done p {
   color: var(--navy-700);
   line-height: 1.6;
   margin: 0;
@@ -1190,17 +1190,19 @@ select {
 }
 
 .choice input:focus-visible + span,
-.buyer-form :is(input, select, textarea):focus-visible,
+.lead-form :is(input, select, textarea):focus-visible,
 .faq-list summary:focus-visible,
 .whatsapp-float:focus-visible,
 .text-link:focus-visible,
-.split-grid .button:focus-visible {
+.split-grid .button:focus-visible,
+.intent-tabs button:focus-visible {
   outline: 3px solid var(--navy-700);
   outline-offset: 2px;
 }
 
 .tenerife-hook a:focus-visible,
-.hero-content a:focus-visible {
+.hero-content a:focus-visible,
+.home-closing a:focus-visible {
   outline: 3px solid var(--white);
   outline-offset: 3px;
 }
@@ -1281,7 +1283,7 @@ select {
     width: 100%;
   }
 
-  .buyer-form {
+  .lead-form {
     padding: 24px 20px;
   }
 }
@@ -1326,5 +1328,147 @@ select {
 
   .nav-links .button {
     padding: 13px 14px;
+  }
+}
+
+/* ── Selector «Busco casa / Quiero vender mi casa» ── */
+.button-light {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--navy-900);
+}
+
+.button-light:hover {
+  background: var(--navy-100);
+  border-color: var(--navy-100);
+}
+
+.intent-section {
+  overflow-x: clip;
+  position: relative;
+}
+
+.intent-anchor {
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+.intent-tabs {
+  background: var(--white);
+  border: 1px solid #8a93a3;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 auto 56px;
+  max-width: 640px;
+  padding: 5px;
+  position: relative;
+}
+
+.intent-tabs::before {
+  background: var(--navy-800);
+  border-radius: 5px;
+  bottom: 5px;
+  content: '';
+  left: 5px;
+  position: absolute;
+  top: 5px;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: calc(50% - 5px);
+}
+
+.intent-section[data-active='sell'] .intent-tabs::before {
+  transform: translateX(100%);
+}
+
+.intent-tabs button {
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  color: var(--navy-800);
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  min-height: 60px;
+  padding: 8px 12px;
+  position: relative;
+  transition: color 220ms ease;
+}
+
+.intent-tabs button[aria-selected='true'] {
+  color: var(--white);
+}
+
+/* Ambos paneles ocupan la misma celda: al cambiar, la página no salta. */
+.intent-panels {
+  display: grid;
+}
+
+.intent-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity 260ms ease 80ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+.intent-panel[inert] {
+  opacity: 0;
+  transition: opacity 180ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 380ms;
+  visibility: hidden;
+}
+
+.intent-panel-buy[inert] {
+  transform: translateX(-72px);
+}
+
+.intent-panel-sell[inert] {
+  transform: translateX(72px);
+}
+
+.intent-legal {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.home-closing {
+  background: var(--navy-900);
+}
+
+.home-closing .section-title {
+  color: var(--white);
+  margin-top: 0;
+}
+
+.home-closing p {
+  color: var(--navy-100);
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 0 0 32px;
+  max-width: 56ch;
+}
+
+@media (max-width: 620px) {
+  .intent-tabs {
+    margin-bottom: 40px;
+  }
+
+  .intent-tabs button {
+    font-size: 16px;
+    padding: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intent-tabs::before,
+  .intent-tabs button,
+  .intent-panel,
+  .intent-panel[inert] {
+    transition: none;
+  }
+
+  .intent-panel[inert] {
+    transform: none;
   }
 }

@@ -1,16 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check, ArrowRight } from 'lucide-react'
+import { Check } from 'lucide-react'
 
 import { getProperties, getServices, getSiteSettings } from '@/src/lib/content'
-import { ContactForm } from '@/src/ui/ContactForm'
-import { BuyerSection, buyerAnchor } from '@/src/ui/BuyerSection'
 import { FaqSection } from '@/src/ui/FaqSection'
 import { TenerifeHook } from '@/src/ui/TenerifeHook'
+import { HomeClosing, HomeIntents, IntentButtons } from '@/src/ui/HomeIntents'
 import { PropertyCard } from '@/src/ui/PropertyCard'
 import { ServiceCard } from '@/src/ui/ServiceCard'
 import { TrustStrip } from '@/src/ui/TrustStrip'
-import { copy } from '@/src/i18n'
 import { breadcrumbJsonLd, jsonLdScript } from '@/src/lib/seo'
 
 export default async function HomePage() {
@@ -41,21 +39,14 @@ export default async function HomePage() {
           <span className="eyebrow">Madrid · Tenerife</span>
           <h1>{settings.heroTitle}</h1>
           <p>{settings.heroText}</p>
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-            <Link className="button button-accent" href={`#${buyerAnchor.es}`}>
-              {copy.es.nav.search} <ArrowRight size={17} />
-            </Link>
-            <Link className="button button-outline" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.5)' }} href="/contacto">
-              {settings.secondaryCta}
-            </Link>
-          </div>
+          <IntentButtons />
           <Link className="hero-link" href="/propiedades">{settings.primaryCta}</Link>
         </div>
       </section>
 
       <TrustStrip />
 
-      <BuyerSection />
+      <HomeIntents />
 
       <TenerifeHook phone={settings.phone} />
 
@@ -107,18 +98,7 @@ export default async function HomePage() {
 
       <FaqSection />
 
-      <section className="section" style={{ background: 'var(--navy-900)' }}>
-        <div className="container contact-grid">
-          <div>
-            <span className="eyebrow">Hablemos</span>
-            <h2 className="section-title" style={{ color: '#fff' }}>Solicita tu valoración gratuita</h2>
-            <p className="section-intro" style={{ color: 'var(--navy-200)' }}>
-              Cuéntanos qué necesitas y un asesor te contactará en menos de 24 horas. Sin compromiso.
-            </p>
-          </div>
-          <ContactForm />
-        </div>
-      </section>
+      <HomeClosing />
     </>
   )
 }

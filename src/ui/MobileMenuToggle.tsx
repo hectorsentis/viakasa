@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import Link from 'next/link'
-import { copy, route, type Locale } from '@/src/i18n'
+import { copy, intentHref, route, type Locale } from '@/src/i18n'
 import { LanguageSelector } from './LanguageSelector'
 
 export function MobileMenuToggle({ ctaLabel, locale = 'es' }: { ctaLabel: string; locale?: Locale }) {
@@ -27,9 +27,9 @@ export function MobileMenuToggle({ ctaLabel, locale = 'es' }: { ctaLabel: string
           <Link href={route(locale, 'about')} onClick={() => setOpen(false)}>{t.nav.about}</Link>
           <Link href={route(locale, 'contact')} onClick={() => setOpen(false)}>{t.nav.contact}</Link>
           <LanguageSelector locale={locale} />
-          <Link className="button button-accent" href={route(locale, 'contact')} onClick={() => setOpen(false)}>
+          <a className="button button-accent" href={intentHref(locale, 'sell')} onClick={() => setOpen(false)}>
             {ctaLabel}
-          </Link>
+          </a>
         </nav>
       )}
     </>

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import type { PublicSettings } from '@/src/lib/content'
-import { copy, route, type Locale } from '@/src/i18n'
+import { copy, intentHref, route, type Locale } from '@/src/i18n'
 import { LanguageSelector } from './LanguageSelector'
 import { MobileMenuToggle } from './MobileMenuToggle'
 
@@ -22,9 +22,9 @@ export function Header({ settings, locale = 'es' }: { settings: PublicSettings; 
           <Link href={route(locale, 'about')}>{t.nav.about}</Link>
           <Link href={route(locale, 'contact')}>{t.nav.contact}</Link>
           <LanguageSelector locale={locale} />
-          <Link className="button button-accent" href={route(locale, 'contact')}>
+          <a className="button button-accent" href={intentHref(locale, 'sell')}>
             {settings.secondaryCta}
-          </Link>
+          </a>
         </nav>
         <MobileMenuToggle ctaLabel={settings.secondaryCta} locale={locale} />
       </div>

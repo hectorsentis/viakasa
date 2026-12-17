@@ -3,12 +3,14 @@ export type Locale = 'es' | 'en'
 export const copy = {
   es: {
     nav: { properties: 'Propiedades', services: 'Servicios', about: 'Nosotros', contact: 'Contacto', guides: 'Guías', search: 'Busco casa' },
+    intent: { buy: 'Busco casa', sell: 'Quiero vender mi casa', label: '¿Qué necesitas?' },
     menu: { open: 'Abrir menú', close: 'Cerrar menú', label: 'Menú principal' },
     footer: { company: 'Empresa', legal: 'Legal', legalNotice: 'Aviso legal', privacy: 'Privacidad', cookies: 'Cookies', cookiePreferences: 'Preferencias de cookies', faq: 'Preguntas frecuentes', international: 'Comprar en Tenerife desde el extranjero', contact: 'Contacto', rights: 'Todos los derechos reservados.' },
     language: 'Idioma'
   },
   en: {
     nav: { properties: 'Properties', services: 'Services', about: 'About us', contact: 'Contact', guides: 'Guides', search: 'Find a home' },
+    intent: { buy: 'Find a home', sell: 'Sell my home', label: 'What do you need?' },
     menu: { open: 'Open menu', close: 'Close menu', label: 'Main menu' },
     footer: { company: 'Company', legal: 'Legal', legalNotice: 'Legal notice', privacy: 'Privacy', cookies: 'Cookies', cookiePreferences: 'Cookie preferences', faq: 'FAQ', international: 'Buying in Tenerife from abroad', contact: 'Contact', rights: 'All rights reserved.' },
     language: 'Language'
@@ -22,6 +24,20 @@ const routeMap: Record<Locale, Record<string, string>> = {
 
 export function route(locale: Locale, key: keyof (typeof routeMap)['es']) {
   return routeMap[locale][key]
+}
+
+// ── Selector comprar / vender de la home ────────────────────────────────
+
+export type Intent = 'buy' | 'sell'
+
+export const intentAnchors: Record<Locale, Record<Intent, string>> = {
+  es: { buy: 'busco-casa', sell: 'vender-casa' },
+  en: { buy: 'find-a-home', sell: 'sell-my-home' }
+}
+
+/** Abre la home con esa opción activada. Usar con <a>, no con next/link (ver IntentSection). */
+export function intentHref(locale: Locale, intent: Intent) {
+  return `${route(locale, 'home')}#${intentAnchors[locale][intent]}`
 }
 
 // ── Páginas de zona (landing pages por ciudad y operación) ──────────────
