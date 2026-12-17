@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { international } from '@/src/data/international'
 import { landingCities, landingPath, operationSegments, route, segmentToOperation, type LandingCity, type Locale } from '@/src/i18n'
 import { getProperties } from '@/src/lib/content'
 import { isLandingCity, landingCopy, landingProperties } from '@/src/lib/landings'
@@ -38,8 +39,8 @@ export async function landingMetadata(locale: Locale, city: LandingCity, operati
 }
 
 const labels = {
-  es: { home: 'Inicio', properties: 'Propiedades', all: 'Todas', sale: 'En venta', rent: 'En alquiler', empty: 'Ahora mismo no hay viviendas publicadas en esta zona. Cuéntanos qué buscas y te avisamos.', contact: 'Contactar', allProperties: 'Ver todas las propiedades' },
-  en: { home: 'Home', properties: 'Properties', all: 'All', sale: 'For sale', rent: 'To rent', empty: 'There are no homes listed in this area right now. Tell us what you are looking for and we will let you know.', contact: 'Contact us', allProperties: 'View all properties' }
+  es: { home: 'Inicio', properties: 'Propiedades', all: 'Todas', sale: 'En venta', rent: 'En alquiler', empty: 'Ahora mismo no hay viviendas publicadas en esta zona. Cuéntanos qué buscas y te avisamos.', search: 'Contar qué busco', allProperties: 'Ver todas las propiedades' },
+  en: { home: 'Home', properties: 'Properties', all: 'All', sale: 'For sale', rent: 'To rent', empty: 'There are no homes listed in this area right now. Tell us what you are looking for and we will let you know.', search: 'Tell us what you need', allProperties: 'View all properties' }
 } as const
 
 export async function AreaLanding({ locale, city, operation }: { locale: Locale; city: LandingCity; operation: Operation | null }) {
@@ -74,6 +75,12 @@ export async function AreaLanding({ locale, city, operation }: { locale: Locale;
         {text.intro.map((paragraph) => (
           <p className="section-intro" key={paragraph}>{paragraph}</p>
         ))}
+        {city === 'tenerife' && operation !== 'rent' ? (
+          <p className="section-intro" style={{ marginTop: 14 }}>
+            {international[locale].teaser}{' '}
+            <Link className="inline-link" href={route(locale, 'international')}>{international[locale].teaserLink}</Link>
+          </p>
+        ) : null}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 28 }}>
           {filters.map((filter) => (
             <Link
@@ -94,7 +101,7 @@ export async function AreaLanding({ locale, city, operation }: { locale: Locale;
           <div style={{ marginTop: 28 }}>
             <p className="section-intro">{t.empty}</p>
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 18 }}>
-              <Link className="button button-accent" href={route(locale, 'contact')}>{t.contact}</Link>
+              <Link className="button button-accent" href={route(locale, 'search')}>{t.search}</Link>
               <Link className="button button-outline" href={route(locale, 'properties')}>{t.allProperties}</Link>
             </div>
           </div>

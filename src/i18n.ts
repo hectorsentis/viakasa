@@ -2,22 +2,22 @@ export type Locale = 'es' | 'en'
 
 export const copy = {
   es: {
-    nav: { properties: 'Propiedades', services: 'Servicios', about: 'Nosotros', contact: 'Contacto', guides: 'Guías' },
+    nav: { properties: 'Propiedades', services: 'Servicios', about: 'Nosotros', contact: 'Contacto', guides: 'Guías', search: 'Busco casa' },
     menu: { open: 'Abrir menú', close: 'Cerrar menú', label: 'Menú principal' },
-    footer: { company: 'Empresa', legal: 'Legal', legalNotice: 'Aviso legal', privacy: 'Privacidad', cookies: 'Cookies', cookiePreferences: 'Preferencias de cookies', contact: 'Contacto', rights: 'Todos los derechos reservados.' },
+    footer: { company: 'Empresa', legal: 'Legal', legalNotice: 'Aviso legal', privacy: 'Privacidad', cookies: 'Cookies', cookiePreferences: 'Preferencias de cookies', faq: 'Preguntas frecuentes', international: 'Comprar en Tenerife desde el extranjero', contact: 'Contacto', rights: 'Todos los derechos reservados.' },
     language: 'Idioma'
   },
   en: {
-    nav: { properties: 'Properties', services: 'Services', about: 'About us', contact: 'Contact', guides: 'Guides' },
+    nav: { properties: 'Properties', services: 'Services', about: 'About us', contact: 'Contact', guides: 'Guides', search: 'Find a home' },
     menu: { open: 'Open menu', close: 'Close menu', label: 'Main menu' },
-    footer: { company: 'Company', legal: 'Legal', legalNotice: 'Legal notice', privacy: 'Privacy', cookies: 'Cookies', cookiePreferences: 'Cookie preferences', contact: 'Contact', rights: 'All rights reserved.' },
+    footer: { company: 'Company', legal: 'Legal', legalNotice: 'Legal notice', privacy: 'Privacy', cookies: 'Cookies', cookiePreferences: 'Cookie preferences', faq: 'FAQ', international: 'Buying in Tenerife from abroad', contact: 'Contact', rights: 'All rights reserved.' },
     language: 'Language'
   }
 } as const
 
 const routeMap: Record<Locale, Record<string, string>> = {
-  es: { home: '/', properties: '/propiedades', services: '/servicios', about: '/nosotros', contact: '/contacto', legal: '/aviso-legal', privacy: '/privacidad', cookies: '/cookies', guides: '/guias', homes: '/inmuebles' },
-  en: { home: '/en', properties: '/en/properties', services: '/en/services', about: '/en/about', contact: '/en/contact', legal: '/en/legal-notice', privacy: '/en/privacy', cookies: '/en/cookies', guides: '/en/guides', homes: '/en/homes' }
+  es: { home: '/', properties: '/propiedades', services: '/servicios', about: '/nosotros', contact: '/contacto', legal: '/aviso-legal', privacy: '/privacidad', cookies: '/cookies', guides: '/guias', homes: '/inmuebles', search: '/busco-casa', international: '/comprar-en-tenerife' },
+  en: { home: '/en', properties: '/en/properties', services: '/en/services', about: '/en/about', contact: '/en/contact', legal: '/en/legal-notice', privacy: '/en/privacy', cookies: '/en/cookies', guides: '/en/guides', homes: '/en/homes', search: '/en/find-a-home', international: '/en/buying-in-tenerife' }
 }
 
 export function route(locale: Locale, key: keyof (typeof routeMap)['es']) {

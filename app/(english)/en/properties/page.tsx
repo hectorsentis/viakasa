@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { cityToSlug, landingPath } from '@/src/i18n'
+import { cityToSlug, landingPath, route } from '@/src/i18n'
 import { getProperties } from '@/src/lib/content'
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript, pageMetadata } from '@/src/lib/seo'
 import { PropertyCard } from '@/src/ui/PropertyCard'
@@ -36,7 +36,7 @@ export default async function PropertiesPage() {
       <div className="container">
         <span className="eyebrow">Properties</span>
         <h1 className="section-title">Homes selected with care</h1>
-        <p className="section-intro">We maintain a carefully chosen portfolio so every viewing is worthwhile. If you cannot find what you need, tell us and we will help.</p>
+        <p className="section-intro">We maintain a carefully chosen portfolio so every viewing is worthwhile. If you cannot find what you need, <Link className="inline-link" href={route('en', 'search')}>tell us and we will help</Link>.</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 28 }}>
           {cities.map((city) => {
             const slug = cityToSlug(city)

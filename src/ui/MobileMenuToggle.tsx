@@ -21,6 +21,7 @@ export function MobileMenuToggle({ ctaLabel, locale = 'es' }: { ctaLabel: string
       </button>
       {open && (
         <nav className="mobile-nav" aria-label={t.menu.label}>
+          <Link href={route(locale, 'search')} onClick={() => setOpen(false)}>{t.nav.search}</Link>
           <Link href={route(locale, 'properties')} onClick={() => setOpen(false)}>{t.nav.properties}</Link>
           <Link href={route(locale, 'services')} onClick={() => setOpen(false)}>{t.nav.services}</Link>
           <Link href={route(locale, 'about')} onClick={() => setOpen(false)}>{t.nav.about}</Link>

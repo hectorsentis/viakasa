@@ -33,7 +33,7 @@ function revalidateAll(paths: Iterable<string>, patterns: string[]) {
  * ya que en esos casos el despliegue reconstruye las páginas.
  */
 export function revalidatePublicSite(slugs: Array<string | null | undefined> = []) {
-  const paths = new Set(['/', '/en', '/propiedades', '/en/properties', '/sitemap.xml', '/llms.txt', '/llms-full.txt', ...landingPaths])
+  const paths = new Set(['/', '/en', '/propiedades', '/en/properties', '/busco-casa', '/en/find-a-home', '/comprar-en-tenerife', '/en/buying-in-tenerife', '/sitemap.xml', '/llms.txt', '/llms-full.txt', ...landingPaths])
   for (const slug of slugs) {
     if (!slug) continue
     paths.add(`/propiedades/${slug}`)
@@ -58,4 +58,13 @@ export function revalidateGuides(slugs: Array<string | null | undefined> = []) {
     paths.add(`/en/guides/${slug}`)
   }
   revalidateAll(paths, ['/(frontend)/guias/[slug]', '/(english)/en/guides/[slug]'])
+}
+
+/** Los ajustes (teléfono, textos…) aparecen en todas las páginas: se invalidan todas. */
+export function revalidateSettings() {
+  try {
+    revalidatePath('/', 'layout')
+  } catch {
+    // Sin contexto de petición de Next.js.
+  }
 }

@@ -30,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: Entry[] = [
     ...bilingual('/', '/en', { changeFrequency: 'weekly', priority: 1, lastModified: propertiesUpdated }),
     ...bilingual('/propiedades', '/en/properties', { changeFrequency: 'daily', priority: 0.9, lastModified: propertiesUpdated }),
+    ...bilingual('/busco-casa', '/en/find-a-home', { changeFrequency: 'monthly', priority: 0.8 }),
+    ...bilingual('/comprar-en-tenerife', '/en/buying-in-tenerife', { changeFrequency: 'monthly', priority: 0.8 }),
     ...bilingual('/servicios', '/en/services', { changeFrequency: 'monthly', priority: 0.8 }),
     ...bilingual('/nosotros', '/en/about', { changeFrequency: 'monthly', priority: 0.7 }),
     ...bilingual('/contacto', '/en/contact', { changeFrequency: 'monthly', priority: 0.8 }),

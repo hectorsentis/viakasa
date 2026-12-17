@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Mulish:wght@400;500;600;700;800&display=swap');
-
 :root {
   --gold-100: #f4ead4;
   --gold-400: #d8bb75;
@@ -18,9 +16,9 @@
   --border: #e5ded0;
   --surface: #f3efe6;
   --shadow: 0 18px 50px rgba(15, 33, 56, 0.13);
-  --font-brand: 'League Spartan', sans-serif;
-  --font-serif: 'Lora', serif;
-  --font-sans: 'Mulish', sans-serif;
+  --font-brand: var(--font-league-spartan), sans-serif;
+  --font-serif: var(--font-lora), serif;
+  --font-sans: var(--font-mulish), sans-serif;
 }
 
 * {
@@ -29,6 +27,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 76px;
 }
 
 body {
@@ -774,5 +773,558 @@ select {
   .gallery-thumbs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: 100px;
+  }
+}
+
+/* ── Bloques a dos columnas: buscar casa, FAQ y compradores internacionales ── */
+.split-grid {
+  align-items: start;
+  display: grid;
+  gap: 40px 72px;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+}
+
+.split-intro .section-title {
+  margin-top: 0;
+  text-wrap: balance;
+}
+
+.lead {
+  color: var(--navy-700);
+  font-size: 18px;
+  line-height: 1.65;
+  margin: 0 0 28px;
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+.text-link {
+  align-items: center;
+  color: var(--navy-800);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--gold-500);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.text-link svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.text-link:hover svg {
+  transform: translateX(4px);
+}
+
+.inline-link,
+.split-note a,
+.form-note a {
+  color: var(--navy-800);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.split-note {
+  border-top: 1px solid rgba(15, 33, 56, 0.16);
+  color: var(--navy-700);
+  line-height: 1.6;
+  margin: 24px 0 0;
+  max-width: 54ch;
+  padding-top: 20px;
+}
+
+/* ── Formulario de búsqueda ── */
+.field-row {
+  display: grid;
+  gap: 0 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.buyer-form .field input,
+.buyer-form .field select,
+.buyer-form .field textarea {
+  background: var(--white);
+  border-color: #8a93a3;
+  min-height: 48px;
+  width: 100%;
+}
+
+.buyer-form .field textarea {
+  min-height: 88px;
+}
+
+.buyer-form .field ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.buyer-form .field label {
+  line-height: 18px;
+}
+
+.buyer-form .field small {
+  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.buyer-form .button {
+  margin-top: 4px;
+  width: 100%;
+}
+
+.buyer-form .button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.choice-group {
+  border: 0;
+  margin: 0 0 20px;
+  min-width: 0;
+  padding: 0;
+}
+
+.choice-group legend {
+  color: var(--navy-800);
+  font-family: var(--font-brand);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+  padding: 0;
+  text-transform: uppercase;
+}
+
+.choice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  cursor: pointer;
+  flex: 1 1 auto;
+  position: relative;
+}
+
+.choice input {
+  cursor: pointer;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.choice span {
+  align-items: center;
+  border: 1px solid #8a93a3;
+  border-radius: 4px;
+  color: var(--navy-800);
+  display: flex;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 14px;
+  text-align: center;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.choice:hover span {
+  border-color: var(--navy-800);
+}
+
+.choice input:checked + span {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  color: var(--white);
+}
+
+.form-note {
+  color: var(--navy-700);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 14px 0 0;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.buyer-done {
+  align-self: center;
+}
+
+.buyer-done h3 {
+  margin-top: 16px;
+}
+
+.buyer-done p {
+  color: var(--navy-700);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ── Preguntas frecuentes ── */
+.faq-list {
+  border-top: 1px solid rgba(15, 33, 56, 0.2);
+}
+
+.faq-list details {
+  border-bottom: 1px solid rgba(15, 33, 56, 0.2);
+}
+
+.faq-list summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 64px;
+  padding: 16px 0;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary h3 {
+  color: var(--navy-800);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.faq-list summary svg {
+  color: var(--gold-600);
+  flex: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-list details[open] summary svg {
+  transform: rotate(45deg);
+}
+
+.faq-answer {
+  padding: 0 40px 22px 0;
+}
+
+.faq-answer p {
+  color: var(--navy-700);
+  line-height: 1.7;
+  margin: 0;
+  max-width: 68ch;
+}
+
+.faq-answer .text-link {
+  margin-top: 8px;
+}
+
+/* ── Compradores internacionales ── */
+.tenerife-hook {
+  align-items: center;
+  background: var(--navy-900);
+  display: flex;
+  min-height: 600px;
+  overflow: hidden;
+  position: relative;
+}
+
+.tenerife-hook::after {
+  background: linear-gradient(90deg, rgba(9, 23, 40, 0.9) 0%, rgba(9, 23, 40, 0.74) 42%, rgba(9, 23, 40, 0.06) 78%);
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.tenerife-hook-image {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: 70% 60%;
+  position: absolute;
+  width: 100%;
+}
+
+.tenerife-hook-content {
+  padding: 84px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.tenerife-hook h1,
+.tenerife-hook h2 {
+  color: var(--white);
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 5vw, 62px);
+  font-weight: 600;
+  line-height: 1.08;
+  margin: 0 0 20px;
+  max-width: 13em;
+  text-wrap: balance;
+}
+
+.tenerife-hook p {
+  color: rgba(250, 248, 243, 0.94);
+  font-size: 19px;
+  line-height: 1.65;
+  margin: 0 0 32px;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+
+.hook-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.button-on-dark {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--white);
+}
+
+.button-on-dark:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--navy-900);
+}
+
+.hero-link {
+  align-items: center;
+  color: var(--white);
+  display: inline-flex;
+  font-weight: 700;
+  margin-top: 16px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--gold-400);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.steps {
+  counter-reset: step;
+  display: grid;
+  gap: 36px 28px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 44px 0 0;
+  padding: 0;
+}
+
+.steps li {
+  border-top: 2px solid var(--gold-500);
+  counter-increment: step;
+  padding-top: 18px;
+}
+
+.steps li::before {
+  color: var(--navy-800);
+  content: counter(step);
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.steps h3 {
+  color: var(--navy-800);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 14px 0 8px;
+}
+
+.steps p {
+  color: var(--navy-700);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ── WhatsApp flotante: bajo la cabecera (30) y el aviso de cookies (60) ── */
+.whatsapp-float {
+  align-items: center;
+  background: #128c7e;
+  border-radius: 999px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 8px 24px rgba(9, 23, 40, 0.28);
+  color: var(--white);
+  display: inline-flex;
+  font-size: 16px;
+  font-weight: 700;
+  gap: 10px;
+  height: 56px;
+  justify-content: center;
+  min-width: 56px;
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  transition: background 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 25;
+}
+
+.whatsapp-float:hover {
+  background: #0d6f64;
+  transform: translateY(-2px);
+}
+
+.whatsapp-float span {
+  display: none;
+}
+
+.footer-bottom {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+.choice input:focus-visible + span,
+.buyer-form :is(input, select, textarea):focus-visible,
+.faq-list summary:focus-visible,
+.whatsapp-float:focus-visible,
+.text-link:focus-visible,
+.split-grid .button:focus-visible {
+  outline: 3px solid var(--navy-700);
+  outline-offset: 2px;
+}
+
+.tenerife-hook a:focus-visible,
+.hero-content a:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+@media (min-width: 981px) {
+  .split-grid > .split-intro {
+    position: sticky;
+    top: 116px;
+  }
+
+  .whatsapp-float {
+    bottom: 24px;
+    padding: 0 22px 0 18px;
+    right: 24px;
+  }
+
+  .whatsapp-float span {
+    display: inline;
+  }
+}
+
+@media (max-width: 980px) {
+  .split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tenerife-hook::after {
+    background: linear-gradient(90deg, rgba(9, 23, 40, 0.9) 0%, rgba(9, 23, 40, 0.78) 72%, rgba(9, 23, 40, 0.3) 100%);
+  }
+
+  .steps {
+    gap: 26px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps li {
+    column-gap: 18px;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .steps li::before {
+    grid-row: 1 / 3;
+  }
+
+  .steps h3 {
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 620px) {
+  .tenerife-hook {
+    min-height: 0;
+  }
+
+  .tenerife-hook-image {
+    height: 290px;
+    object-position: 82% 100%;
+  }
+
+  .tenerife-hook::after {
+    background: linear-gradient(180deg, rgba(9, 23, 40, 0) 170px, var(--navy-900) 290px);
+  }
+
+  .tenerife-hook-content {
+    padding: 272px 0 52px;
+  }
+
+  .choice span {
+    padding: 8px;
+  }
+
+  .tenerife-hook p {
+    font-size: 17px;
+  }
+
+  .hook-actions .button {
+    width: 100%;
+  }
+
+  .buyer-form {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .text-link svg,
+  .faq-list summary svg,
+  .whatsapp-float {
+    transition: none;
+  }
+
+  .text-link:hover svg,
+  .whatsapp-float:hover {
+    transform: none;
+  }
+}
+
+/* Menú de escritorio en una sola línea también en pantallas estrechas. */
+.nav-links a {
+  white-space: nowrap;
+}
+
+@media (min-width: 981px) and (max-width: 1220px) {
+  .nav-links {
+    gap: 15px;
+  }
+
+  .nav-links > a {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-links .button {
+    padding: 13px 14px;
   }
 }

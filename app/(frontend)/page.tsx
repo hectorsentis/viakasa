@@ -4,9 +4,13 @@ import { Check, ArrowRight } from 'lucide-react'
 
 import { getProperties, getServices, getSiteSettings } from '@/src/lib/content'
 import { ContactForm } from '@/src/ui/ContactForm'
+import { BuyerSection, buyerAnchor } from '@/src/ui/BuyerSection'
+import { FaqSection } from '@/src/ui/FaqSection'
+import { TenerifeHook } from '@/src/ui/TenerifeHook'
 import { PropertyCard } from '@/src/ui/PropertyCard'
 import { ServiceCard } from '@/src/ui/ServiceCard'
 import { TrustStrip } from '@/src/ui/TrustStrip'
+import { copy } from '@/src/i18n'
 import { breadcrumbJsonLd, jsonLdScript } from '@/src/lib/seo'
 
 export default async function HomePage() {
@@ -38,17 +42,22 @@ export default async function HomePage() {
           <h1>{settings.heroTitle}</h1>
           <p>{settings.heroText}</p>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-            <Link className="button button-accent" href="/propiedades">
-              {settings.primaryCta} <ArrowRight size={17} />
+            <Link className="button button-accent" href={`#${buyerAnchor.es}`}>
+              {copy.es.nav.search} <ArrowRight size={17} />
             </Link>
             <Link className="button button-outline" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.5)' }} href="/contacto">
               {settings.secondaryCta}
             </Link>
           </div>
+          <Link className="hero-link" href="/propiedades">{settings.primaryCta}</Link>
         </div>
       </section>
 
       <TrustStrip />
+
+      <BuyerSection />
+
+      <TenerifeHook phone={settings.phone} />
 
       <section className="section">
         <div className="container">
@@ -95,6 +104,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <FaqSection />
 
       <section className="section" style={{ background: 'var(--navy-900)' }}>
         <div className="container contact-grid">

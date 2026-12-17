@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { cityToSlug, landingPath } from '@/src/i18n'
+import { cityToSlug, landingPath, route } from '@/src/i18n'
 import { getProperties } from '@/src/lib/content'
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript, pageMetadata } from '@/src/lib/seo'
 import { PropertyCard } from '@/src/ui/PropertyCard'
@@ -38,7 +38,7 @@ export default async function PropertiesPage() {
         <span className="eyebrow">Propiedades</span>
         <h1 className="section-title">Viviendas seleccionadas con criterio</h1>
         <p className="section-intro">
-          Trabajamos con una cartera cuidada para que cada visita tenga sentido. Si no encuentras lo que buscas, cuéntanoslo y te ayudamos.
+          Trabajamos con una cartera cuidada para que cada visita tenga sentido. Si no encuentras lo que buscas, <Link className="inline-link" href={route('es', 'search')}>cuéntanoslo y te ayudamos</Link>.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 28 }}>
           {cities.map((city) => {

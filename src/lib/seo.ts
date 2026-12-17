@@ -252,6 +252,19 @@ export function articleJsonLd(guide: PublicGuide, locale: Locale = 'es') {
   })
 }
 
+/** Preguntas frecuentes: mismo texto que se ve en la página. */
+export function faqJsonLd(items: Array<{ question: string; answer: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer }
+    }))
+  }
+}
+
 /**
  * ¿Debe indexarse esta ficha en este idioma?
  * - No, si está marcada como noindex.

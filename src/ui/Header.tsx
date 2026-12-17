@@ -16,6 +16,7 @@ export function Header({ settings, locale = 'es' }: { settings: PublicSettings; 
           <span className="brand-word">{settings.siteName}</span>
         </Link>
         <nav className="nav-links" aria-label="Principal">
+          <Link href={route(locale, 'search')}>{t.nav.search}</Link>
           <Link href={route(locale, 'properties')}>{t.nav.properties}</Link>
           <Link href={route(locale, 'services')}>{t.nav.services}</Link>
           <Link href={route(locale, 'about')}>{t.nav.about}</Link>

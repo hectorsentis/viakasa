@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { Mail, MapPin, Phone } from 'lucide-react'
 
 import type { PublicSettings } from '@/src/lib/content'
+import { faqAnchor } from '@/src/data/faq'
+import { phoneHref } from '@/src/lib/format'
 import { copy, route, type Locale } from '@/src/i18n'
 import { CookiePreferencesLink } from '@/src/ui/Analytics'
 
@@ -21,7 +23,10 @@ export function Footer({ settings, locale = 'es' }: { settings: PublicSettings; 
             <li><Link href={route(locale, 'about')}>{t.nav.about}</Link></li>
             <li><Link href={route(locale, 'services')}>{t.nav.services}</Link></li>
             <li><Link href={route(locale, 'properties')}>{t.nav.properties}</Link></li>
+            <li><Link href={route(locale, 'search')}>{t.nav.search}</Link></li>
+            <li><Link href={route(locale, 'international')}>{t.footer.international}</Link></li>
             <li><Link href={route(locale, 'guides')}>{t.nav.guides}</Link></li>
+            <li><Link href={`${route(locale, 'home')}#${faqAnchor[locale]}`}>{t.footer.faq}</Link></li>
           </ul>
         </div>
         <div>
@@ -36,7 +41,7 @@ export function Footer({ settings, locale = 'es' }: { settings: PublicSettings; 
         <div>
           <h3 className="footer-title">{t.footer.contact}</h3>
           <ul className="footer-list">
-            <li><Phone size={15} color="var(--gold-400)" /> {settings.phone}</li>
+            <li><Phone size={15} color="var(--gold-400)" /> <a href={phoneHref(settings.phone)}>{settings.phone}</a></li>
             <li><Mail size={15} color="var(--gold-400)" /> {settings.email}</li>
             <li><MapPin size={15} color="var(--gold-400)" /> {settings.offices}</li>
           </ul>

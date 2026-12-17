@@ -5,6 +5,8 @@ import { Footer } from '@/src/ui/Footer'
 import { Header } from '@/src/ui/Header'
 import { getSiteSettings } from '@/src/lib/content'
 import { alternatesFor, defaultSeo, defaultShareImage, jsonLdScript, organizationJsonLd, siteUrl, siteVerification, websiteJsonLd } from '@/src/lib/seo'
+import { WhatsAppButton } from '@/src/ui/WhatsAppButton'
+import { fontVariables } from '@/src/ui/fonts'
 import { Analytics } from '@/src/ui/Analytics'
 
 export const metadata: Metadata = {
@@ -58,13 +60,14 @@ export const metadata: Metadata = {
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSiteSettings()
   return (
-    <html lang="es">
+    <html lang="es" className={fontVariables}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(organizationJsonLd(settings))} />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(websiteJsonLd())} />
         <Header settings={settings} />
         <main>{children}</main>
         <Footer settings={settings} />
+        <WhatsAppButton phone={settings.phone} />
         <Analytics />
       </body>
     </html>

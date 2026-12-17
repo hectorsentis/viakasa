@@ -22,6 +22,8 @@ export async function GET() {
     '## Páginas principales',
     `- Inicio: ${absoluteUrl('/')}`,
     `- Propiedades: ${absoluteUrl('/propiedades')}`,
+    `- Busco casa (dejar una búsqueda): ${absoluteUrl('/busco-casa')}`,
+    `- Comprar en Tenerife desde el extranjero: ${absoluteUrl('/comprar-en-tenerife')}`,
     `- Servicios: ${absoluteUrl('/servicios')}`,
     `- Nosotros: ${absoluteUrl('/nosotros')}`,
     `- Contacto: ${absoluteUrl('/contacto')}`,

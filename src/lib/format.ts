@@ -48,3 +48,21 @@ export function listingBadge(property: { operation?: string | null; commercialSt
 export function isNoLongerAvailable(status?: string | null) {
   return status === 'sold' || status === 'rented'
 }
+
+/** Teléfono en formato internacional sin «+»; los números españoles de 9 cifras llevan el prefijo 34. */
+function internationalDigits(phone?: string | null) {
+  const digits = (phone || '').replace(/\D/g, '').replace(/^00/, '')
+  if (digits.length === 9) return `34${digits}`
+  return digits.length >= 10 && digits.length <= 15 ? digits : ''
+}
+
+export function phoneHref(phone?: string | null) {
+  const digits = internationalDigits(phone)
+  return digits ? `tel:+${digits}` : undefined
+}
+
+/** Enlace de WhatsApp con un mensaje inicial, o null si el teléfono no es válido. */
+export function whatsappUrl(phone: string | null | undefined, message: string) {
+  const digits = internationalDigits(phone)
+  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null
+}

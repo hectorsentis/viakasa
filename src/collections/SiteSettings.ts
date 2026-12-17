@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isOwner } from '../access'
+import { revalidateSettings } from '../lib/revalidate'
 
 export const SiteSettings: CollectionConfig = {
   slug: 'site-settings',
@@ -17,6 +18,9 @@ export const SiteSettings: CollectionConfig = {
   admin: {
     defaultColumns: ['siteName', 'phone', 'email'],
     useAsTitle: 'siteName'
+  },
+  hooks: {
+    afterChange: [() => revalidateSettings()]
   },
   fields: [
     { name: 'siteName', type: 'text', label: 'Nombre del sitio', defaultValue: 'Viakasa', required: true },
